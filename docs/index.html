@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuit de Garde – Télécharger le jeu</title>
+<meta name="description" content="Nuit de Garde : jeu d'horreur 3D. Tu es agent de sécurité de nuit chez Bruno & Cie. Survis jusqu'à 6h.">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0a1214;      /* nuit vue par une caméra de surveillance */
+    --night-2: #111c1f;
+    --tile: #d9d2c0;       /* carrelage blanc jauni */
+    --curtain: #8e1b1b;    /* rideau de velours */
+    --party: #e6b43c;      /* jaune des affiches de fête */
+    --cctv: #9fd8a8;       /* texte vert des caméras */
+    --ink: #c9c4b8;
+    --ink-dim: #8a877f;
+    --display: "Bungee", "Impact", sans-serif;
+    --body: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--night);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  a { color: var(--party); }
+  :focus-visible { outline: 3px solid var(--party); outline-offset: 3px; }
+
+  /* ---------------------------------------------------------- HÉROS */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    cursor: none;
+    isolation: isolate;
+  }
+  .scene {
+    position: absolute; inset: 0;
+    background: #000 url("bruno.jpg") 72% center / cover no-repeat;
+    filter: brightness(4.2) contrast(1.2) saturate(0.85);
+    z-index: -3;
+  }
+  .dark {
+    position: absolute; inset: 0;
+    z-index: -2;
+    background: radial-gradient(circle var(--r, 300px) at var(--x, 70%) var(--y, 45%),
+      rgba(4, 8, 9, 0) 0%, rgba(4, 8, 9, 0.55) 45%, rgba(4, 8, 9, 0.97) 75%);
+    transition: opacity 60ms linear;
+  }
+  .hero.lights-on .dark { opacity: 0; }
+  .eyes { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .eye {
+    position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: #ffd9cc;
+    box-shadow: 0 0 10px 4px #ff3a1c, 0 0 40px 14px rgba(255, 40, 20, 0.45);
+  }
+  .hero.blink .eye { transform: scaleY(0.1); }
+
+  .hero-text {
+    width: min(1120px, 100% - 3rem);
+    margin: 0 auto;
+    padding: 6rem 0 7rem;
+  }
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(3.2rem, 9vw, 7.5rem);
+    line-height: 0.9;
+    margin: 0;
+    color: var(--tile);
+    text-shadow: 0 0 1px rgba(0,0,0,.8), 6px 6px 0 var(--curtain);
+    max-width: 8ch;
+  }
+  .hero .lede {
+    max-width: 34ch;
+    margin: 1.6rem 0 2.2rem;
+    font-size: 1.3rem;
+    line-height: 1.45;
+    color: var(--tile);
+  }
+  .download {
+    display: inline-flex; align-items: center; gap: .8rem;
+    padding: 1.05rem 1.6rem;
+    background: var(--party);
+    color: #1a1206;
+    font-family: var(--display);
+    font-size: 1.25rem;
+    text-decoration: none;
+    border-radius: 4px;
+    box-shadow: 0 6px 0 #8a6516;
+    cursor: pointer;
+  }
+  .download:hover { background: #f2c556; }
+  .download:active { transform: translateY(4px); box-shadow: 0 2px 0 #8a6516; }
+  .download svg { width: 1.3em; height: 1.3em; }
+  .dl-meta { margin-top: 1.1rem; color: var(--ink-dim); font-size: .95rem; }
+  .dl-meta strong { color: var(--ink); font-weight: 700; }
+
+  /* bande de carrelage : le sol de la pizzeria */
+  .floor {
+    height: 28px;
+    background:
+      conic-gradient(var(--tile) 25%, #151515 0 50%, var(--tile) 0 75%, #151515 0) 0 0 / 28px 28px;
+    opacity: .9;
+  }
+
+  /* ---------------------------------------------------------- SECTIONS */
+  section { padding: 5.5rem 0; }
+  .wrap { width: min(1120px, 100% - 3rem); margin: 0 auto; }
+  h2 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    line-height: 1.05;
+    color: var(--tile);
+    margin: 0 0 .6rem;
+  }
+  .section-intro { max-width: 60ch; color: var(--ink-dim); margin: 0 0 2.6rem; }
+
+  /* Les 4 animatroniques, vus par les caméras */
+  .cams {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.6rem;
+  }
+  .cam figure { margin: 0; }
+  .feed {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: radial-gradient(ellipse at 50% 70%, #1d2d27 0%, #0b1310 70%);
+    border: 2px solid #22302c;
+    overflow: hidden;
+  }
+  .feed svg.who { position: absolute; left: 50%; bottom: 0; width: 62%; transform: translateX(-50%); }
+  .feed svg.who .e { filter: drop-shadow(0 0 3px #ff3a1c) drop-shadow(0 0 9px #ff3a1c); }
+  .feed::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px);
+  }
+  .feed-top {
+    position: absolute; top: .55rem; left: .7rem; right: .7rem;
+    display: flex; justify-content: space-between;
+    font-size: .82rem; font-weight: 700; color: var(--cctv);
+    z-index: 1;
+  }
+  .rec { color: #ff5a4a; }
+  .cam h3 { font-family: var(--display); font-weight: 400; font-size: 1.45rem; color: var(--tile); margin: 1rem 0 .3rem; }
+  .cam p { margin: 0; color: var(--ink-dim); font-size: .98rem; }
+
+  /* Comment survivre */
+  .survive { background: var(--night-2); }
+  .rules { display: grid; gap: 2.2rem 4rem; }
+  @media (min-width: 760px) { .rules { grid-template-columns: 1fr 1fr; } }
+  .rules h3 { font-size: 1.15rem; color: var(--party); margin: 0 0 .35rem; }
+  .rules p { margin: 0; max-width: 46ch; }
+
+  /* Installer */
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; display: grid; gap: 1.4rem; max-width: 720px; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 3.2rem 1fr; gap: 1rem; align-items: start; }
+  .steps li::before {
+    content: counter(step);
+    font-family: var(--display); font-size: 1.6rem; line-height: 1;
+    color: #1a1206; background: var(--party);
+    width: 3.2rem; height: 3.2rem; display: grid; place-items: center; border-radius: 4px;
+  }
+  .steps h3 { margin: .2rem 0 .2rem; font-size: 1.15rem; color: var(--tile); }
+  .steps p { margin: 0; color: var(--ink-dim); }
+  .install .download { margin-top: 2.6rem; }
+
+  footer { padding: 2.4rem 0 3rem; color: var(--ink-dim); font-size: .92rem; border-top: 1px solid #1e2a2d; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+
+  @media (hover: none) { .hero { cursor: auto; } }
+  @media (max-width: 700px) {
+    .hero { align-items: flex-end; }
+    .hero-text { padding: 0 0 3.5rem; }
+    .hero .lede { font-size: 1.15rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="scene" aria-hidden="true"></div>
+  <div class="dark" aria-hidden="true"></div>
+  <div class="eyes" aria-hidden="true"><span class="eye" id="eyeL"></span><span class="eye" id="eyeR"></span></div>
+
+  <div class="hero-text">
+    <h1>Nuit de Garde</h1>
+    <p class="lede">Agent de sécurité de nuit chez Bruno&nbsp;&amp;&nbsp;Cie. Six heures à tenir. Quatre animatroniques qui, eux, ne dorment pas.</p>
+    <a class="download" href="https://github.com/arthor20146/nuit-de-garde/releases" data-download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+      Télécharger le launcher
+    </a>
+    <p class="dl-meta" id="dl-meta">Pour Windows 10 et 11. Le launcher installe le jeu et le garde à jour.</p>
+  </div>
+</header>
+
+<div class="floor" aria-hidden="true"></div>
+
+<main>
+  <section id="animatroniques">
+    <div class="wrap">
+      <h2>Ils bougent quand tu ne regardes pas</h2>
+      <p class="section-intro">Dix caméras couvrent la pizzeria. Elles ne montrent pas tout, et certaines finissent cassées.</p>
+
+      <div class="cams">
+        <article class="cam">
+          <figure class="feed" aria-label="Silhouette de Bruno sur la caméra de la scène">
+            <div class="feed-top"><span>CAM 1A Scène</span><span class="rec">REC</span></div>
+            <svg class="who" viewBox="0 0 200 220" aria-hidden="true">
+              <g fill="#050807"><rect x="72" y="6" width="56" height="42"/><rect x="58" y="44" width="84" height="8"/>
+              <circle cx="52" cy="72" r="24"/><circle cx="148" cy="72" r="24"/><circle cx="100" cy="100" r="58"/>
+              <ellipse cx="100" cy="230" rx="96" ry="80"/></g>
+              <circle cx="78" cy="96" r="5" fill="#ffd9cc" class="e"/><circle cx="122" cy="96" r="5" fill="#ffd9cc" class="e"/>
+            </svg>
+          </figure>
+          <h3>Bruno</h3>
+          <p>L'ours de la maison. Il ne bouge pas tant que tu le regardes, alors ne le quitte pas des yeux trop longtemps.</p>
+        </article>
+
+        <article class="cam">
+          <figure class="feed" aria-label="Silhouette de Lila dans le couloir ouest">
+            <div class="feed-top"><span>CAM 2A Couloir ouest</span><span class="rec">REC</span></div>
+            <svg class="who" viewBox="0 0 200 220" aria-hidden="true">
+              <g fill="#050807"><path d="M78 70 70 4 92 6 96 68Z"/><path d="M112 64 140 18 156 30 124 72Z"/>
+              <circle cx="100" cy="104" r="54"/><ellipse cx="100" cy="232" rx="92" ry="80"/></g>
+              <circle cx="80" cy="100" r="5" fill="#ffd9cc" class="e"/><circle cx="120" cy="100" r="5" fill="#ffd9cc" class="e"/>
+            </svg>
+          </figure>
+          <h3>Lila</h3>
+          <p>La lapine. Rapide, elle passe par l'entrée puis le couloir ouest jusqu'à ta porte gauche.</p>
+        </article>
+
+        <article class="cam">
+          <figure class="feed" aria-label="Silhouette de Cocotte en cuisine">
+            <div class="feed-top"><span>CAM 6 Cuisine</span><span class="rec">AUDIO</span></div>
+            <svg class="who" viewBox="0 0 200 220" aria-hidden="true">
+              <g fill="#050807"><circle cx="90" cy="38" r="14"/><circle cx="106" cy="32" r="15"/><circle cx="121" cy="40" r="13"/>
+              <circle cx="100" cy="100" r="56"/><path d="M84 112h32l-16 30Z"/><ellipse cx="100" cy="232" rx="94" ry="80"/></g>
+              <circle cx="80" cy="94" r="5" fill="#ffd9cc" class="e"/><circle cx="120" cy="94" r="5" fill="#ffd9cc" class="e"/>
+            </svg>
+          </figure>
+          <h3>Cocotte</h3>
+          <p>La poule. En cuisine, on ne fait que l'entendre. Et elle a la mauvaise habitude de toucher au disjoncteur.</p>
+        </article>
+
+        <article class="cam">
+          <figure class="feed" aria-label="Silhouette de Roxie derrière les rideaux">
+            <div class="feed-top"><span>CAM 1C Coin des contes</span><span class="rec">REC</span></div>
+            <svg class="who" viewBox="0 0 200 220" aria-hidden="true">
+              <g fill="#050807"><path d="M62 70 54 8 92 52Z"/><path d="M138 70 140 26 112 52Z"/>
+              <circle cx="100" cy="100" r="52"/><path d="M80 112 100 156 120 112Z"/><ellipse cx="100" cy="232" rx="90" ry="80"/></g>
+              <circle cx="80" cy="96" r="5" fill="#ffd9cc" class="e"/><circle cx="120" cy="96" r="5" fill="#ffd9cc" class="e"/>
+            </svg>
+          </figure>
+          <h3>Roxie</h3>
+          <p>La renarde cachée derrière les rideaux. Oublie-la une minute et elle fonce vers ta porte.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="survive" id="survivre">
+    <div class="wrap">
+      <h2>Comment tenir jusqu'à 6h</h2>
+      <p class="section-intro">Tout coûte de l'énergie. À zéro, les portes s'ouvrent toutes seules.</p>
+      <div class="rules">
+        <div><h3>Portes et lumières</h3><p>Éclaire le couloir pour voir qui attend, et ferme la porte au bon moment. Pas trop longtemps : la batterie fond.</p></div>
+        <div><h3>Caméras</h3><p>Surveille les salles depuis ta tablette. Si une image affiche « Signal perdu », quelque chose est passé par là.</p></div>
+        <div><h3>Sortir du bureau</h3><p>Lève-toi pour réparer les caméras, réarmer le disjoncteur ou lancer le générateur de secours. Ne reste jamais dans la même salle qu'eux.</p></div>
+        <div><h3>Cinq nuits</h3><p>Chaque nuit, ils sont plus agressifs. Et parfois, ce que tu vois n'est même pas réel.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="install" id="installer">
+    <div class="wrap">
+      <h2>Installer le jeu</h2>
+      <p class="section-intro">Il te faut Windows 10 ou 11 et environ 150&nbsp;Mo de place.</p>
+      <ol class="steps">
+        <li><div><h3>Télécharge le launcher</h3><p>Un petit fichier de 650&nbsp;Ko : <em>NuitDeGardeLauncher.exe</em>.</p></div></li>
+        <li><div><h3>Lance-le</h3><p>Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires » puis « Exécuter quand même ». Le fichier n'est pas signé, c'est normal pour un jeu indépendant.</p></div></li>
+        <li><div><h3>Clique sur Installer</h3><p>Le launcher télécharge la dernière version du jeu et l'installe tout seul.</p></div></li>
+        <li><div><h3>Clique sur Jouer</h3><p>Quand une nouvelle version sort, le launcher te propose de mettre à jour en un clic.</p></div></li>
+      </ol>
+      <a class="download" href="https://github.com/arthor20146/nuit-de-garde/releases" data-download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+        Télécharger le launcher
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Nuit de Garde, un jeu fait avec Godot.</span>
+    <a href="https://github.com/arthor20146/nuit-de-garde">Code source et versions sur GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var REPO = "arthor20146/nuit-de-garde";
+  var hero = document.getElementById("hero");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var touch = window.matchMedia("(hover: none)").matches;
+
+  // --- Les yeux de Bruno : on les place sur l'image (fond en "cover")
+  var IMG_W = 960, IMG_H = 540, POS_X = 0.72;
+  var scene = document.querySelector(".scene");
+  var EYES = [[672, 236], [768, 236]];
+  var eyeEls = [document.getElementById("eyeL"), document.getElementById("eyeR")];
+  function placeEyes() {
+    var w = hero.clientWidth, h = hero.clientHeight;
+    // sur téléphone, on recentre l'ours au-dessus du texte
+    POS_X = w < 700 ? 0.8 : 0.72;
+    scene.style.backgroundPosition = (POS_X * 100) + "% " + (w < 700 ? "30%" : "center");
+    var POS_Y = w < 700 ? 0.3 : 0.5;
+    var s = Math.max(w / IMG_W, h / IMG_H);
+    var ox = (w - IMG_W * s) * POS_X, oy = (h - IMG_H * s) * POS_Y;
+    EYES.forEach(function (p, i) {
+      eyeEls[i].style.left = (ox + p[0] * s) + "px";
+      eyeEls[i].style.top = (oy + p[1] * s) + "px";
+      eyeEls[i].style.transform = "";
+    });
+    return { x: ox + 720 * s, y: oy + 250 * s, s: s };
+  }
+  var bear = placeEyes();
+  window.addEventListener("resize", function () { bear = placeEyes(); if (touch) aim(bear.x, bear.y); });
+
+  // --- La lampe torche suit la souris
+  function aim(x, y) {
+    hero.style.setProperty("--x", x + "px");
+    hero.style.setProperty("--y", y + "px");
+  }
+  aim(bear.x, bear.y);
+  if (!touch) {
+    hero.addEventListener("mousemove", function (e) {
+      var r = hero.getBoundingClientRect();
+      aim(e.clientX - r.left, e.clientY - r.top);
+    });
+  }
+
+  // --- Un seul moment orchestré : les néons grésillent puis s'éteignent
+  if (!reduce) {
+    var seq = [80, 120, 60, 260, 90, 500];
+    var t = 300;
+    seq.forEach(function (d, i) {
+      t += d;
+      setTimeout(function () { hero.classList.toggle("lights-on", i % 2 === 0); }, t);
+    });
+    setTimeout(function () { hero.classList.remove("lights-on"); }, t + 120);
+    // clignement des yeux de temps en temps
+    setInterval(function () {
+      hero.classList.add("blink");
+      setTimeout(function () { hero.classList.remove("blink"); }, 140);
+    }, 5200);
+  }
+
+  // --- Lien de téléchargement direct vers le dernier launcher publié
+  var meta = document.getElementById("dl-meta");
+  fetch("https://api.github.com/repos/" + REPO + "/releases")
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (releases) {
+      var launcher = null, game = null;
+      releases.forEach(function (rel) {
+        if (rel.draft || rel.prerelease) return;
+        if (!launcher && rel.tag_name.indexOf("launcher") === 0) {
+          rel.assets.forEach(function (a) { if (!launcher && /\.exe$/i.test(a.name)) launcher = a; });
+        }
+        if (!game && rel.tag_name.charAt(0) === "v") game = rel;
+      });
+      if (launcher) {
+        document.querySelectorAll("[data-download]").forEach(function (a) {
+          a.href = launcher.browser_download_url;
+          a.setAttribute("download", "");
+        });
+      }
+      if (game) {
+        meta.innerHTML = "Pour Windows 10 et 11. Version actuelle du jeu : <strong>" +
+          game.tag_name.replace(/[<>&]/g, "") + "</strong>. Le launcher la télécharge et la garde à jour.";
+      }
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>

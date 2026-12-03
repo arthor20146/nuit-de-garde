@@ -7,6 +7,9 @@ Tu es agent de sécurité de nuit chez **Bruno & Cie**. Survis de minuit à 6h f
 
 ## Jouer
 
+Site officiel : **https://arthor20146.github.io/nuit-de-garde/**
+
+
 1. Va dans **[Releases](../../releases)** et télécharge **`NuitDeGardeLauncher.exe`** (release « Launcher »).
 2. Lance-le. Il télécharge le jeu, l'installe et le met à jour automatiquement.
 3. Clique sur **JOUER**.
