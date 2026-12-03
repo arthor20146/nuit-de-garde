@@ -1,0 +1,46 @@
+name: Compiler le launcher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "launcher/**"
+      - ".github/workflows/launcher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Compiler
+        run: dotnet build launcher/NuitDeGardeLauncher.csproj -c Release -o out
+
+      - name: Préparer le fichier
+        shell: pwsh
+        run: Copy-Item out/NuitDeGardeLauncher.exe NuitDeGardeLauncher.exe
+
+      - name: Garder le .exe (artefact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: NuitDeGardeLauncher
+          path: NuitDeGardeLauncher.exe
+
+      - name: Publier la release du launcher
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: launcher-v1.${{ github.run_number }}
+          name: Launcher v1.${{ github.run_number }}
+          body: |
+            Télécharge **NuitDeGardeLauncher.exe** et lance-le : il installe et met à jour le jeu tout seul.
+            (Windows 10/11, rien d'autre à installer.)
+          files: NuitDeGardeLauncher.exe
+          make_latest: false
