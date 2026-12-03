@@ -48,6 +48,7 @@ namespace NuitDeGardeLauncher
         private readonly CheckBox chkClose;
 
         private string latestTag;
+        private string latestKey;   // tag + identifiant du .zip : change aussi si le .zip est remplacé
         private string latestUrl;
         private long latestSize;
         private bool busy;
@@ -135,6 +136,11 @@ namespace NuitDeGardeLauncher
             Controls.Add(lblStatus);
 
             Shown += async (o, e) => await CheckForUpdates();
+
+            // revérifie toute seule toutes les 5 minutes tant que le launcher reste ouvert
+            var timer = new Timer { Interval = 5 * 60 * 1000 };
+            timer.Tick += async (o, e) => { if (!busy) await CheckForUpdates(); };
+            timer.Start();
         }
 
         // ------------------------------------------------------------ dessin
@@ -181,10 +187,18 @@ namespace NuitDeGardeLauncher
         }
 
         // ------------------------------------------------------------ versions
-        private static string InstalledVersion()
+        private static string InstalledKey()
         {
             try { return File.Exists(VersionFile) ? File.ReadAllText(VersionFile).Trim() : null; }
             catch { return null; }
+        }
+
+        private static string InstalledVersion()
+        {
+            var k = InstalledKey();
+            if (k == null) return null;
+            var i = k.IndexOf('#');
+            return i >= 0 ? k.Substring(0, i) : k;
         }
 
         private static string FindGameExe()
@@ -210,6 +224,7 @@ namespace NuitDeGardeLauncher
                 var ser = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
                 var releases = ser.Deserialize<List<Dictionary<string, object>>>(json);
                 latestTag = null;
+                latestKey = null;
                 latestUrl = null;
                 foreach (var rel in releases)
                 {
@@ -226,6 +241,7 @@ namespace NuitDeGardeLauncher
                         latestTag = tag;
                         latestUrl = asset["browser_download_url"] as string;
                         latestSize = Convert.ToInt64(asset["size"]);
+                        latestKey = tag + "#" + Convert.ToString(asset["id"]) + "-" + Convert.ToString(asset["updated_at"]);
                         news.Text = (rel["body"] as string ?? "").Replace("\r\n", "\n").Replace("\n", Environment.NewLine);
                         if (news.Text.Trim().Length == 0) news.Text = "Version " + tag;
                         break;
@@ -251,7 +267,7 @@ namespace NuitDeGardeLauncher
 
         private bool NeedsUpdate()
         {
-            return latestTag != null && InstalledVersion() != latestTag;
+            return latestKey != null && InstalledKey() != latestKey;
         }
 
         private void RefreshUi()
@@ -345,7 +361,7 @@ namespace NuitDeGardeLauncher
                     if (Directory.Exists(GameDir)) Directory.Delete(GameDir, true);
                     Directory.Move(newDir, GameDir);
                 });
-                File.WriteAllText(VersionFile, latestTag);
+                File.WriteAllText(VersionFile, latestKey);
                 SetStatus("Installé : " + latestTag + ". Bonne nuit...");
             }
             catch (Exception ex)
