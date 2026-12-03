@@ -1,0 +1,38 @@
+name: Publier une version du jeu
+
+# Pousse une branche "publier-jeu" contenant le dossier publication/ :
+#   publication/version.txt  -> ex: v1.0
+#   publication/notes.md     -> les nouveautés (affichées dans le launcher)
+#   publication/NuitDeGarde.zip
+# Le workflow crée la release puis supprime la branche.
+# (Tu peux aussi simplement créer la release à la main sur GitHub, voir le README.)
+
+on:
+  push:
+    branches: ["publier-jeu"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lire la version
+        id: v
+        run: echo "tag=$(tr -d '[:space:]' < publication/version.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Créer la release du jeu
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: main
+          name: Nuit de Garde ${{ steps.v.outputs.tag }}
+          body_path: publication/notes.md
+          files: publication/NuitDeGarde.zip
+          make_latest: true
+
+      - name: Supprimer la branche de publication
+        run: git push origin --delete publier-jeu
